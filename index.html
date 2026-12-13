@@ -12,11 +12,11 @@
     /* Hand-written copy of the brethorsting.com layout (Tailwind there; no build step here).
        Keep the header in step with src/_components/shared/navbar.erb in that site. */
     :root { color-scheme: light dark;
-      --bg: #fafafa; --fg: #000; --panel: #f4f4f5; --card: #f9fafb; --card-hover: #f3f4f6; --menu-hover: #e4e4e7;
-      --line: #d4d4d8; --ing: #9ca3af; --title: #111827; --sub: #6b7280; --label: #71717a; }
+      --bg: #fafafa; --fg: #000; --panel: #f4f4f5; --card: #f9fafb; --menu-hover: #e4e4e7;
+      --line: #d4d4d8; --ing: #9ca3af; --title: #111827; --text: #4b5563; --btn: #18181b; --btn-fg: #fff; --label: #71717a; }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #09090b; --fg: #f9fafb; --panel: #18181b; --card: #27272a; --card-hover: #3f3f46; --menu-hover: #3f3f46;
-        --line: #3f3f46; --ing: #1f2937; --title: #e5e7eb; --sub: #9ca3af; --label: #a1a1aa; }
+      :root { --bg: #09090b; --fg: #f9fafb; --panel: #18181b; --card: #27272a; --menu-hover: #3f3f46;
+        --line: #3f3f46; --ing: #1f2937; --title: #e5e7eb; --text: #d1d5db; --btn: #f4f4f5; --btn-fg: #18181b; --label: #a1a1aa; }
       .ext img { filter: invert(1); }
     }
     *, ::before, ::after { box-sizing: border-box; }
@@ -75,14 +75,18 @@
 
     main { padding: 1rem; border-radius: .5rem; background: var(--panel); }
     h1 { margin-bottom: 1rem; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; }
-    .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    .card { display: block; padding: 1rem; border-radius: .5rem; background: var(--card); transition: background-color .15s; }
-    .card:hover { background: var(--card-hover); }
-    .card b { display: block; font-weight: 500; color: var(--title); }
-    .card span { display: block; font-size: .875rem; line-height: 1.25rem; color: var(--sub); }
+    .project { display: flex; flex-wrap: wrap; gap: 1.5rem; padding: 1rem; border-radius: .5rem; background: var(--card); }
+    .project + .project { margin-top: 1rem; }
+    .project > * { flex: 1 1 300px; min-width: 0; }
+    .project img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; background: #c4c4c4; }
+    .project-text { display: flex; flex-direction: column; gap: .75rem; }
+    .project h2 { margin: 0; font-size: 1.375rem; line-height: 1.75rem; font-weight: 600; color: var(--title); }
+    .project p { color: var(--text); text-wrap: pretty; }
+    .project-open { align-self: flex-start; display: flex; align-items: center; min-height: 2.75rem; padding: 0 1.125rem;
+      border-radius: .5rem; background: var(--btn); color: var(--btn-fg); font-weight: 500; }
+    .project-open:hover { opacity: .85; }
     footer { margin-top: 2rem; padding-bottom: 1rem; font-size: .75rem; line-height: 1rem; text-align: center; }
 
-    @media (min-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (min-width: 768px) {
       .top { padding-left: 0; padding-right: 0; }
       .desktop { display: flex; flex: 1; align-items: center; column-gap: 1rem; }
@@ -91,7 +95,6 @@
     }
     @media (min-width: 1024px) {
       .wrap { max-width: 56rem; }
-      .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -133,9 +136,14 @@
 
     <main>
       <h1>Projects</h1>
-      <div class="cards">
-        <a class="card" href="city-models/"><b>Lidar cities</b><span>3D models of US downtowns, built from USGS lidar surveys</span></a>
-      </div>
+      <article class="project">
+        <a href="city-models/"><img src="/images/lidar-cities.png" alt="Shaded relief of downtown Seattle seen from above"></a>
+        <div class="project-text">
+          <h2>Lidar cities</h2>
+          <p>American downtowns with everything but their shape stripped away, built from USGS aerial laser scans.</p>
+          <a class="project-open" href="city-models/">Open Lidar cities</a>
+        </div>
+      </article>
     </main>
 
     <footer>&copy; Aaron Brethorst</footer>
