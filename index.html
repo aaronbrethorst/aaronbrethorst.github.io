@@ -1,24 +1,202 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Projects</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects | Aaron Brethorst</title>
+  <meta name="description" content="Side projects by Aaron Brethorst.">
+  <link rel="icon" href="https://www.brethorsting.com/favicon.ico">
+  <link rel="alternate" type="application/atom+xml" title="Aaron Brethorst" href="https://www.brethorsting.com/feed.xml">
   <style>
-    body { margin: 0; padding: 48px clamp(20px, 4vw, 56px); background: #f2f2f0; color: #111;
-      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
-    h1 { margin: 0 0 24px; font-size: 22px; }
-    ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid #111; max-width: 640px; }
-    li { border-bottom: 1px solid #c9c9c5; }
-    a { display: block; padding: 12px; color: inherit; text-decoration: none; font-size: 28px; font-weight: 600; }
-    a:hover { background: #111; color: #fff; }
-    small { display: block; font-size: 15px; font-weight: 400; }
+    /* Hand-written copy of the brethorsting.com layout (Tailwind there; no build step here).
+       Keep the header in step with src/_components/shared/navbar.erb in that site. */
+    :root { color-scheme: light dark;
+      --bg: #fafafa; --fg: #000; --panel: #f4f4f5; --card: #f9fafb; --card-hover: #f3f4f6; --menu-hover: #e4e4e7;
+      --line: #d4d4d8; --ing: #9ca3af; --title: #111827; --sub: #6b7280; --label: #71717a; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #09090b; --fg: #f9fafb; --panel: #18181b; --card: #27272a; --card-hover: #3f3f46; --menu-hover: #3f3f46;
+        --line: #3f3f46; --ing: #1f2937; --title: #e5e7eb; --sub: #9ca3af; --label: #a1a1aa; }
+      .ext img { filter: invert(1); }
+    }
+    *, ::before, ::after { box-sizing: border-box; }
+    html { height: 100%; line-height: 1.5; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
+      font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; }
+    body { margin: 0; min-height: 100%; background: var(--bg); color: var(--fg); }
+    body.locked { overflow: hidden; }
+    a { color: inherit; text-decoration: inherit; }
+    button { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+    img, svg { display: block; }
+    h1, p { margin: 0; }
+    [hidden] { display: none !important; }
+    .wrap { width: 100%; margin: 0 auto; }
+    .top { padding: 1rem; }
+
+    header { display: flex; align-items: center; column-gap: 1rem; }
+    header a:hover, header button:hover { color: #2563eb; }
+    .brand { flex: none; font-weight: 600; }
+    .brand span { color: var(--ing); }
+    .desktop { display: none; }
+    .spacer { flex: 1; }
+    .dropdown { position: relative; }
+    .dropdown button { display: flex; align-items: center; gap: .25rem; }
+    .dropdown button svg { width: .75rem; height: .75rem; transition: transform .15s; }
+    .dropdown button[aria-expanded=true] svg { transform: rotate(180deg); }
+    #links-menu { position: absolute; left: 0; z-index: 50; width: 12rem; margin-top: .5rem; padding: .25rem 0;
+      border: 1px solid var(--line); border-radius: .375rem; background: var(--panel);
+      box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); }
+    @media (prefers-color-scheme: dark) { #links-menu, #mobile-menu { background: #27272a; } }
+    header .ext, #mobile-menu .ext { display: flex; align-items: center; gap: .5rem; padding: .5rem 1rem;
+      font-size: .875rem; line-height: 1.25rem; color: inherit; }
+    .ext:hover, #mobile-menu nav a:hover { background: var(--menu-hover); }
+    .ext img { width: 1rem; height: 1rem; }
+    .rss { display: none; width: 1.5rem; height: 1.5rem; align-items: center; justify-content: center; border-radius: .25rem;
+      background: linear-gradient(to bottom, #fb923c, #ea580c); box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); }
+    .rss:hover { background: linear-gradient(to bottom, #f97316, #c2410c); }
+    .rss img { width: .875rem; height: .875rem; }
+    .icon-btn { display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; }
+    .icon-btn svg { width: 1.5rem; height: 1.5rem; }
+    #mobile-menu-btn { margin-right: -.25rem; }
+
+    #mobile-menu-backdrop { position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / .5); transition: opacity .3s; }
+    #mobile-menu-backdrop.clear { opacity: 0; }
+    #mobile-menu { position: fixed; top: 0; right: 0; z-index: 50; height: 100%; width: 18rem; max-width: 80%;
+      background: var(--panel); box-shadow: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1);
+      transition: transform .3s ease-in-out, visibility .3s; }
+    #mobile-menu.shut { transform: translateX(100%); visibility: hidden; }
+    .menu-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem;
+      border-bottom: 1px solid var(--line); font-weight: 600; }
+    .menu-head button:hover { color: #2563eb; }
+    #mobile-menu nav { display: flex; flex-direction: column; height: calc(100% - 4rem); padding: .5rem 0; overflow-y: auto; }
+    #mobile-menu nav > a { padding: .5rem 1rem; }
+    .menu-links { display: flex; flex-direction: column; margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line); }
+    .menu-links p { padding: .25rem 1rem; font-size: .75rem; line-height: 1rem; text-transform: uppercase;
+      letter-spacing: .025em; color: var(--label); }
+
+    main { padding: 1rem; border-radius: .5rem; background: var(--panel); }
+    h1 { margin-bottom: 1rem; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; }
+    .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .card { display: block; padding: 1rem; border-radius: .5rem; background: var(--card); transition: background-color .15s; }
+    .card:hover { background: var(--card-hover); }
+    .card b { display: block; font-weight: 500; color: var(--title); }
+    .card span { display: block; font-size: .875rem; line-height: 1.25rem; color: var(--sub); }
+    footer { margin-top: 2rem; padding-bottom: 1rem; font-size: .75rem; line-height: 1rem; text-align: center; }
+
+    @media (min-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 768px) {
+      .top { padding-left: 0; padding-right: 0; }
+      .desktop { display: flex; flex: 1; align-items: center; column-gap: 1rem; }
+      .rss { display: inline-flex; }
+      .spacer, #mobile-menu-btn, #mobile-menu, #mobile-menu-backdrop { display: none; }
+    }
+    @media (min-width: 1024px) {
+      .wrap { max-width: 56rem; }
+      .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
-  <h1>Projects</h1>
-  <ul>
-    <li><a href="city-models/">Lidar cities <small>3D models of US downtowns, built from USGS lidar surveys</small></a></li>
-  </ul>
+  <div class="wrap">
+    <div class="top">
+      <header>
+        <a href="https://www.brethorsting.com/" class="brand">Aaron Brethorst<span>(ing)</span></a>
+
+        <nav class="desktop" aria-label="Site">
+      <a href="https://www.brethorsting.com/">Home</a>
+      <a href="https://www.brethorsting.com/blog">Blog</a>
+      <a href="https://www.brethorsting.com/categories">Categories</a>
+      <a href="https://www.brethorsting.com/archive">Archive</a>
+      <a href="/">Projects</a>
+          <div class="dropdown">
+            <button id="links-btn" aria-expanded="false" aria-haspopup="true" aria-controls="links-menu">
+              Links
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="links-menu" hidden>
+              <a href="https://aaronbrethorstphotography.com/" class="ext"><img src="/images/icons/photo-film-solid.svg" alt="">My Photography</a>
+              <a href="https://www.threads.net/@aaronbrethorst" class="ext"><img src="/images/icons/threads.svg" alt="">Threads</a>
+              <a href="https://www.instagram.com/aaronbrethorst" class="ext"><img src="/images/icons/instagram.svg" alt="">Instagram</a>
+              <a href="https://github.com/aaronbrethorst" class="ext"><img src="/images/icons/github.svg" alt="">GitHub</a>
+              <a href="https://www.linkedin.com/in/aaronbrethorst/" class="ext"><img src="/images/icons/linkedin.svg" alt="">LinkedIn</a>
+              <a href="mailto:aaron@brethorsting.com" class="ext"><img src="/images/icons/envelope-solid.svg" alt="">Email Me</a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="spacer"></div>
+        <a href="https://www.brethorsting.com/feed.xml" title="RSS Feed" class="rss"><img src="/images/icons/rss-solid.svg" alt="RSS Feed"></a>
+        <button id="mobile-menu-btn" class="icon-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </header>
+    </div>
+
+    <main>
+      <h1>Projects</h1>
+      <div class="cards">
+        <a class="card" href="city-models/"><b>Lidar cities</b><span>3D models of US downtowns, built from USGS lidar surveys</span></a>
+      </div>
+    </main>
+
+    <footer>&copy; Aaron Brethorst</footer>
+  </div>
+
+  <div id="mobile-menu-backdrop" class="clear" hidden></div>
+  <div id="mobile-menu" class="shut" role="dialog" aria-modal="true" aria-label="Site navigation">
+    <div class="menu-head">
+      <span>Menu</span>
+      <button id="mobile-menu-close" class="icon-btn" aria-label="Close menu">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <nav>
+      <a href="https://www.brethorsting.com/">Home</a>
+      <a href="https://www.brethorsting.com/blog">Blog</a>
+      <a href="https://www.brethorsting.com/categories">Categories</a>
+      <a href="https://www.brethorsting.com/archive">Archive</a>
+      <a href="/">Projects</a>
+      <a href="https://www.brethorsting.com/feed.xml">RSS Feed</a>
+      <div class="menu-links">
+        <p>Links</p>
+        <a href="https://aaronbrethorstphotography.com/" class="ext"><img src="/images/icons/photo-film-solid.svg" alt="">My Photography</a>
+        <a href="https://www.threads.net/@aaronbrethorst" class="ext"><img src="/images/icons/threads.svg" alt="">Threads</a>
+        <a href="https://www.instagram.com/aaronbrethorst" class="ext"><img src="/images/icons/instagram.svg" alt="">Instagram</a>
+        <a href="https://github.com/aaronbrethorst" class="ext"><img src="/images/icons/github.svg" alt="">GitHub</a>
+        <a href="https://www.linkedin.com/in/aaronbrethorst/" class="ext"><img src="/images/icons/linkedin.svg" alt="">LinkedIn</a>
+        <a href="mailto:aaron@brethorsting.com" class="ext"><img src="/images/icons/envelope-solid.svg" alt="">Email Me</a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+  (function () {
+    // Desktop "Links" dropdown
+    const btn = document.getElementById("links-btn"), menu = document.getElementById("links-menu");
+    const setDropdown = (open) => { menu.hidden = !open; btn.setAttribute("aria-expanded", open); };
+    btn.addEventListener("click", () => setDropdown(menu.hidden));
+    document.addEventListener("click", (e) => { if (!e.target.closest(".dropdown")) setDropdown(false); });
+
+    // Mobile fly-out menu
+    const mobileBtn = document.getElementById("mobile-menu-btn"), mobileMenu = document.getElementById("mobile-menu");
+    const backdrop = document.getElementById("mobile-menu-backdrop");
+    const isOpen = () => !mobileMenu.classList.contains("shut");
+    function setMobileMenu(open) {
+      if (open) { backdrop.hidden = false; void backdrop.offsetWidth; } // reflow so the fade runs
+      backdrop.classList.toggle("clear", !open);
+      mobileMenu.classList.toggle("shut", !open);
+      mobileBtn.setAttribute("aria-expanded", open);
+      document.body.classList.toggle("locked", open);
+    }
+    backdrop.addEventListener("transitionend", () => { if (!isOpen()) backdrop.hidden = true; });
+    mobileBtn.addEventListener("click", () => setMobileMenu(true));
+    document.getElementById("mobile-menu-close").addEventListener("click", () => setMobileMenu(false));
+    backdrop.addEventListener("click", () => setMobileMenu(false));
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (!menu.hidden) { setDropdown(false); btn.focus(); }
+      if (isOpen()) { setMobileMenu(false); mobileBtn.focus(); }
+    });
+  })();
+  </script>
 </body>
 </html>
